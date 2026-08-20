@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пчёлка-Умняшка — Интерактивная экосистема обучения</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fontsource-inter@5.0.0/index.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --accent: #ffb800;
+            --accent-light: #ffd700;
+            --accent-dark: #ff8c00;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: rgba(255, 255, 255, 0.1);
+            --border-accent: rgba(255, 184, 0, 0.3);
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            --shadow-accent: 0 20px 40px rgba(255, 184, 0, 0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 60px;
+            overflow: hidden;
+        }
+
+        /* Background Images */
+        .slide-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .slide-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 14, 26, 0.95) 0%, rgba(17, 24, 39, 0.85) 100%);
+            z-index: 1;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* Slide 1: Hero */
+        .hero-slide {
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 28px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-accent);
+            border-radius: 50px;
+            font-size: 14px;
+            color: var(--accent);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero-title {
+            font-size: 96px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent) 50%, var(--accent-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 28px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 60px;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Slide 2: Problem & Solution */
+        .problem-solution-slide {
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+        }
+
+        .slide-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .slide-header h2 {
+            font-size: 64px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide-header p {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        .ps-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .ps-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ps-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .ps-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .ps-card:hover::before {
+            opacity: 1;
+        }
+
+        .ps-card.problem {
+            border-left: 4px solid #ef4444;
+        }
+
+        .ps-card.solution {
+            border-left: 4px solid var(--accent);
+        }
+
+        .ps-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 30px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .ps-card.problem .ps-icon {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .ps-card.solution .ps-icon {
+            background: rgba(255, 184, 0, 0.2);
+        }
+
+        .ps-card h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .ps-card p {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .ps-benefits {
+            list-style: none;
+        }
+
+        .ps-benefits li {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 16px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ps-benefits li:last-child {
+            border-bottom: none;
+        }
+
+        .ps-benefits li::before {
+            content: '→';
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        /* Slide 3: Tech Stack */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .tech-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px 40px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 184, 0, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .tech-card:hover::after {
+            opacity: 1;
+        }
+
+        .tech-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            background: transparent;
+            border: 3px solid var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--accent);
+            position: relative;
+            z-index: 1;
+        }
+
+        .tech-card h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tech-card p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Slide 4: Analytics */
+        .analytics-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+            align-items: center;
+            margin-top: 60px;
+        }
+
+        .analytics-content h3 {
+            font-size: 36px;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .feature-list li:hover {
+            padding-left: 20px;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list li strong {
+            display: block;
+            color: var(--accent);
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .feature-list li span {
+            color: var(--text-secondary);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .video-section {
+            background: var(--bg-glass);
+            border: 2px solid var(--border-accent);
+            border-radius: 24px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .video-section:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .video-section iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* Slide 5: Security */
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .security-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px 40px;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            text-align: center;
+        }
+
+        .security-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .security-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            background: var(--bg-primary);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .security-card h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .security-card p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Slide 6: CTA with Form */
+        .cta-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .cta-content h2 {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 32px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-content p {
+            font-size: 20px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .cta-features {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .cta-features li {
+            padding: 16px 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .cta-features li::before {
+            content: '✓';
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .contact-form {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px;
+            backdrop-filter: blur(20px);
+        }
+
+        .form-header {
+            margin-bottom: 40px;
+        }
+
+        .form-header h3 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .form-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .social-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .social-section-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .social-input-group {
+            position: relative;
+        }
+
+        .social-input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .social-input-group input {
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .social-input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-primary);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            margin-top: 30px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-accent);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .form-message {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .form-message.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            display: block;
+        }
+
+        .form-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            display: block;
+        }
+
+        /* Tablet Styles */
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 60px 40px;
+            }
+
+            .hero-title {
+                font-size: 72px;
+            }
+
+            .hero-subtitle {
+                font-size: 24px;
+            }
+
+            .hero-stats {
+                gap: 60px;
+            }
+
+            .stat-number {
+                font-size: 40px;
+            }
+
+            .slide-header h2 {
+                font-size: 52px;
+            }
+
+            .slide-header p {
+                font-size: 18px;
+            }
+
+            .ps-grid,
+            .tech-grid,
+            .security-grid,
+            .analytics-layout,
+            .cta-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .ps-card,
+            .tech-card,
+            .security-card {
+                padding: 40px 30px;
+            }
+
+            .ps-card h3,
+            .tech-card h3,
+            .security-card h3 {
+                font-size: 28px;
+            }
+
+            .tech-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+
+            .security-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+
+            .analytics-content h3 {
+                font-size: 32px;
+            }
+
+            .cta-content h2 {
+                font-size: 48px;
+            }
+
+            .contact-form {
+                padding: 40px;
+            }
+
+            .form-header h3 {
+                font-size: 28px;
+            }
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 20px;
+                min-height: auto;
+            }
+
+            .hero-badge {
+                font-size: 12px;
+                padding: 10px 20px;
+                margin-bottom: 30px;
+            }
+
+            .hero-title {
+                font-size: 48px;
+                margin-bottom: 24px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+                margin-bottom: 40px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .stat-number {
+                font-size: 36px;
+            }
+
+            .stat-label {
+                font-size: 12px;
+            }
+
+            .slide-header {
+                margin-bottom: 30px;
+            }
+
+            .slide-header h2 {
+                font-size: 36px;
+                margin-bottom: 16px;
+            }
+
+            .slide-header p {
+                font-size: 16px;
+            }
+
+            .problem-solution-slide {
+                gap: 30px;
+            }
+
+            .ps-grid,
+            .tech-grid,
+            .security-grid {
+                gap: 20px;
+                margin-top: 30px;
+            }
+
+            .ps-card,
+            .tech-card,
+            .security-card {
+                padding: 30px 20px;
+            }
+
+            .ps-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 32px;
+                margin-bottom: 20px;
+            }
+
+            .ps-card h3,
+            .tech-card h3,
+            .security-card h3 {
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .ps-card p,
+            .tech-card p,
+            .security-card p {
+                font-size: 15px;
+                margin-bottom: 20px;
+            }
+
+            .ps-benefits li {
+                font-size: 14px;
+                padding: 12px 0;
+            }
+
+            .tech-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+
+            .security-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+
+            .analytics-layout {
+                gap: 30px;
+                margin-top: 30px;
+            }
+
+            .analytics-content h3 {
+                font-size: 28px;
+                margin-bottom: 24px;
+            }
+
+            .feature-list li {
+                padding: 16px 0;
+            }
+
+            .feature-list li strong {
+                font-size: 18px;
+                margin-bottom: 8px;
+            }
+
+            .feature-list li span {
+                font-size: 14px;
+            }
+
+            .cta-layout {
+                gap: 40px;
+            }
+
+            .cta-content h2 {
+                font-size: 32px;
+                margin-bottom: 24px;
+            }
+
+            .cta-content p {
+                font-size: 16px;
+                margin-bottom: 30px;
+            }
+
+            .cta-features li {
+                font-size: 16px;
+                padding: 12px 0;
+            }
+
+            .cta-features li::before {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+
+            .contact-form {
+                padding: 30px 20px;
+            }
+
+            .form-header {
+                margin-bottom: 30px;
+            }
+
+            .form-header h3 {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+
+            .form-header p {
+                font-size: 14px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+
+            .social-section {
+                margin-top: 20px;
+                padding-top: 20px;
+            }
+
+            .social-section-title {
+                font-size: 16px;
+                margin-bottom: 16px;
+            }
+
+            .social-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .social-input-group input {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+
+            .submit-btn {
+                padding: 16px;
+                font-size: 16px;
+                margin-top: 20px;
+            }
+        }
+
+        /* Small Mobile */
+        @media (max-width: 480px) {
+            .slide {
+                padding: 30px 16px;
+            }
+
+            .hero-title {
+                font-size: 40px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .slide-header h2 {
+                font-size: 32px;
+            }
+
+            .ps-card h3,
+            .tech-card h3,
+            .security-card h3 {
+                font-size: 22px;
+            }
+
+            .cta-content h2 {
+                font-size: 28px;
+            }
+
+            .contact-form {
+                padding: 24px 16px;
+            }
+
+            .form-header h3 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Hero -->
+    <div class="slide hero-slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/138a49f1f-3db4-43e1-9718-83fc807803bf.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+            <div class="hero-badge">EdTech × GameDev × SaaS</div>
+            <h1 class="hero-title">Пчёлка-Умняшка</h1>
+            <p class="hero-subtitle">
+                Интерактивная экосистема обучения<br>
+                с модулем предиктивной аналитики
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Контроль прогресса</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15 мин</div>
+                    <div class="stat-label">Диагностика</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">48 ч</div>
+                    <div class="stat-label">Time-to-Market</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Problem & Solution -->
+    <div class="slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/1a6693797-e9eb-4794-bcc3-f62560fcee29.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content problem-solution-slide">
+            <div class="slide-header">
+                <h2>Проблема и Решение</h2>
+                <p>Микро-обучение с мгновенной обратной связью</p>
+            </div>
+            <div class="ps-grid">
+                <div class="ps-card problem">
+                    <div class="ps-icon">⚠️</div>
+                    <h3>Слепая зона</h3>
+                    <p>В классическом обучении и бизнесе мы видим результат слишком поздно — когда тест провален или клиент ушел.</p>
+                    <ul class="ps-benefits">
+                        <li>Поздняя обратная связь</li>
+                        <li>Потеря пользователей без предупреждения</li>
+                        <li>Отсутствие данных о поведении</li>
+                    </ul>
+                </div>
+                <div class="ps-card solution">
+                    <div class="ps-icon">✓</div>
+                    <h3>Анализ паттернов</h3>
+                    <p>Программа не просто дает задания — она анализирует поведение игрока в реальном времени.</p>
+                    <ul class="ps-benefits">
+                        <li>Для родителей: понимание дефицитов за 15 минут игры</li>
+                        <li>Для бизнеса: демонстрация механики удержания (Retention)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Tech Stack -->
+    <div class="slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/1964bd917-b2eb-42d8-b008-6dc15e2de2d8.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+            <div class="slide-header">
+                <h2>Архитектура независимости</h2>
+                <p>Технологический стек проекта</p>
+            </div>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-icon">0</div>
+                    <h3>Zero Backend</h3>
+                    <p>Полностью автономное решение. Работа с данными на стороне клиента (Local Storage). Нулевые затраты на хостинг, мгновенный отклик и 100% приватность.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">⚡</div>
+                    <h3>State Management</h3>
+                    <p>Сложная логика переключения состояний без перезагрузки страницы. От авторизации до игровых сессий — уровень нативных приложений.</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">📱</div>
+                    <h3>Adaptive UI</h3>
+                    <p>Интерфейс на Tailwind CSS, адаптированный под любые устройства — от смартфона до десктопа. Единый опыт на всех платформах.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Analytics + Video -->
+    <div class="slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/146f7a776-9bf6-4a1e-b671-43a5ffd84f0c.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+            <div class="slide-header">
+                <h2>Аналитика — сердце системы</h2>
+                <p>Кабинет родителя = Панель управления обучением</p>
+            </div>
+            <div class="analytics-layout">
+                <div class="analytics-content">
+                    <h3>Что внутри:</h3>
+                    <ul class="feature-list">
+                        <li>
+                            <strong>Сегментация ошибок</strong>
+                            <span>Система не просто фиксирует «неверно», она группирует ошибки по категориям: Логика, Математика, Лексика</span>
+                        </li>
+                        <li>
+                            <strong>Рекомендательная модель</strong>
+                            <span>На основе данных Dashboard выдает персональные советы (например: «Стоит подтянуть раздел Сравнение чисел»)</span>
+                        </li>
+                        <li>
+                            <strong>Data Visualization</strong>
+                            <span>Наглядный прогресс-бар и звездная система мотивации. Прозрачная аналитика для принятия решений</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="video-section">
+                    <iframe src="https://rutube.ru/play/embed/61c9457ba4ad84ed39f036b0458849f0/" allowfullscreen allow="autoplay; fullscreen; camera; microphone"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Security -->
+    <div class="slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/172eacc62-ccbb-4423-b2dc-57e29985e029.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+            <div class="slide-header">
+                <h2>Ваш продукт — ваша собственность</h2>
+                <p>В отличие от конструкторов, это независимый код</p>
+            </div>
+            <div class="security-grid">
+                <div class="security-card">
+                    <div class="security-icon">🔐</div>
+                    <h3>Личные доступы</h3>
+                    <p>Кастомная система логин/пароль. Полный контроль над пользователями и их данными.</p>
+                </div>
+                <div class="security-card">
+                    <div class="security-icon">🛡️</div>
+                    <h3>Защита IP</h3>
+                    <p>Контент находится внутри вашей архитектуры. Никаких утечек и зависимости от сторонних платформ.</p>
+                </div>
+                <div class="security-card">
+                    <div class="security-icon">⚡</div>
+                    <h3>Масштабируемость</h3>
+                    <p>За 48 часов замените «детские картинки» на «корпоративное обучение» или «курс по инвестициям».</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: CTA with Form -->
+    <div class="slide">
+        <div class="slide-bg" style="background-image: url('https://image.qwenlm.ai/public_source/bf253aec-d085-4f13-b3f8-0b6d53ab76c5/11f799db3-4d9a-4739-88d0-37fd6dc94f22.png')"></div>
+        <div class="slide-overlay"></div>
+        <div class="slide-content">
+            <div class="cta-layout">
+                <div class="cta-content">
+                    <h2>Готовы перевести ваш продукт на новый уровень?</h2>
+                    <p>«Пчёлка-Умняшка» — это лишь 5% от того, что я могу реализовать для вашего бизнеса</p>
+                    <ul class="cta-features">
+                        <li>Собственная обучающая платформа</li>
+                        <li>Система автоматизации с личными кабинетами</li>
+                        <li>Геймификация для повышения продаж</li>
+                    </ul>
+                </div>
+                <div>
+                    <form class="contact-form" id="contactForm">
+                        <div class="form-header">
+                            <h3>Обсудим ваш проект</h3>
+                            <p>Заполните форму, и я свяжусь с вами в течение 24 часов</p>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Имя *</label>
+                                <input type="text" id="name" required placeholder="Ваше имя">
+                            </div>
+                            <div class="form-group">
+                                <label>Компания</label>
+                                <input type="text" id="company" placeholder="Название компании">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="email" required placeholder="email@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Тип проекта *</label>
+                            <select id="projectType" required>
+                                <option value="">Выберите тип проекта</option>
+                                <option value="Обучающая платформа">Обучающая платформа</option>
+                                <option value="Система автоматизации">Система автоматизации</option>
+                                <option value="Геймификация">Геймификация</option>
+                                <option value="SaaS решение">SaaS решение</option>
+                                <option value="Другое">Другое</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Описание проекта *</label>
+                            <textarea id="description" required placeholder="Расскажите о вашем проекте, целях и задачах..."></textarea>
+                        </div>
+
+                        <div class="social-section">
+                            <div class="social-section-title">Как с вами связаться? (заполните хотя бы одно)</div>
+                            <div class="social-grid">
+                                <div class="social-input-group">
+                                    <label>📱 Telegram</label>
+                                    <input type="text" id="telegram" placeholder="@username">
+                                </div>
+                                <div class="social-input-group">
+                                    <label>💬 WhatsApp</label>
+                                    <input type="text" id="whatsapp" placeholder="+7 999 123-45-67">
+                                </div>
+                                <div class="social-input-group">
+                                    <label>📷 Instagram</label>
+                                    <input type="text" id="instagram" placeholder="@username">
+                                </div>
+                                <div class="social-input-group">
+                                    <label>📞 Телефон (по желанию)</label>
+                                    <input type="tel" id="phone" placeholder="+7 999 123-45-67">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submitBtn">Отправить заявку</button>
+                        <div class="form-message" id="formMessage"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form submission with Telegram integration
+        const contactForm = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const formMessage = document.getElementById('formMessage');
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const company = document.getElementById('company').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const projectType = document.getElementById('projectType').value;
+            const description = document.getElementById('description').value.trim();
+
+            // Social contacts
+            const telegram = document.getElementById('telegram').value.trim();
+            const whatsapp = document.getElementById('whatsapp').value.trim();
+            const instagram = document.getElementById('instagram').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+
+            // Validation
+            if (!name || !email || !projectType || !description) {
+                showMessage('Пожалуйста, заполните все обязательные поля', 'error');
+                return;
+            }
+
+            // Check at least one contact method
+            if (!telegram && !whatsapp && !instagram && !phone) {
+                showMessage('Пожалуйста, укажите хотя бы один способ связи', 'error');
+                return;
+            }
+
+            // Disable button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            // Prepare contacts section
+            let contactsSection = '';
+            if (telegram) contactsSection += `\n📱 Telegram: ${telegram}`;
+            if (whatsapp) contactsSection += `\n💬 WhatsApp: ${whatsapp}`;
+            if (instagram) contactsSection += `\n📷 Instagram: ${instagram}`;
+            if (phone) contactsSection += `\n📞 Телефон: ${phone}`;
+
+            // Prepare message
+            const message = `
+🔔 Новая заявка с презентации «Пчёлка-Умняшка»
+
+👤 Имя: ${name}
+🏢 Компания: ${company || 'Не указана'}
+📧 Email: ${email}
+
+📋 Тип проекта: ${projectType}
+
+📝 Описание:
+${description}
+
+📲 Способы связи:${contactsSection}
+
+⏰ Время: ${new Date().toLocaleString('ru-RU')}
+            `.trim();
+
+            try {
+                // Send to Telegram
+                const response = await fetch('https://api.telegram.org/bot8788227838:AAHxvmXEQ6C2rKfhl0e1cgdl1sn1eUUfAUk/sendMessage', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: '6300678737',
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    showMessage('✓ Заявка успешно отправлена! Я свяжусь с вами в ближайшее время.', 'success');
+                    contactForm.reset();
+                } else {
+                    throw new Error('Telegram API error');
+                }
+            } catch (error) {
+                showMessage('⚠️ Произошла ошибка при отправке. Пожалуйста, попробуйте позже или напишите напрямую.', 'error');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить заявку';
+            }
+        });
+
+        function showMessage(text, type) {
+            formMessage.textContent = text;
+            formMessage.className = `form-message ${type}`;
+            setTimeout(() => {
+                formMessage.className = 'form-message';
+            }, 5000);
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
